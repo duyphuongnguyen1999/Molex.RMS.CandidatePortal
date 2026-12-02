@@ -280,12 +280,8 @@
         @if (scanTab === 'camera') {
         <div class="scan-panel" role="tabpanel">
           <div class="camera-frame" [class.is-running]="isCameraRunning">
-            <video
-              #cameraPreview
-              playsinline
-              muted
-              aria-label="Hình ảnh từ camera"
-            ></video>
+            <video #cameraPreview playsinline muted aria-label="Hình ảnh từ camera"></video>
+
             @if (!isCameraRunning) {
             <div class="camera-placeholder">
               <span aria-hidden="true">
@@ -312,7 +308,17 @@
               <small>Camera sau sẽ được ưu tiên trên điện thoại.</small>
             </div>
             } @if (isCameraRunning) {
-            <span class="scan-guide" aria-hidden="true"></span> }
+            <span class="scan-guide" aria-hidden="true">
+              <span class="scan-corner scan-corner-tl"></span>
+              <span class="scan-corner scan-corner-tr"></span>
+              <span class="scan-corner scan-corner-bl"></span>
+              <span class="scan-corner scan-corner-br"></span>
+            </span>
+            <div class="scanning-status" aria-live="polite">
+              <span class="scanning-dot" aria-hidden="true"></span>
+              <span>Đang tìm mã QR...</span>
+            </div>
+            }
           </div>
           <button
             type="button"
@@ -321,6 +327,13 @@
           >
             {{ isCameraRunning ? 'Dừng camera' : 'Mở camera để quét' }}
           </button>
+
+          @if (isCameraRunning) {
+          <p class="camera-help">
+            Đưa mã QR trên CCCD vào trong khung. Hệ thống sẽ tự động đọc khi mã
+            QR rõ nét.
+          </p>
+          }
         </div>
         } @else {
         <div class="scan-panel upload-panel" role="tabpanel">
@@ -347,7 +360,7 @@
       </div>
 
       <p class="privacy-note">
-        <span aria-hidden="true">🔒</span> Toàn bộ quá trinh được thực hiện trên 
+        <span aria-hidden="true">🔒</span> Toàn bộ quá trinh được thực hiện trên
         thiết bị của bạn. Molex KHÔNG thu thập ảnh CCCD, QR code của bạn.
       </p>
       } @else {
@@ -438,9 +451,9 @@
         [class.is-invalid]="phone.length > 0 && !phoneIsValid"
       />
       @if (phone.length > 0 && !phoneIsValid) {
-        <small class="field-error">
-          Nhập số điện thoại Việt Nam hoặc số quốc tế có mã quốc gia.
-        </small>
+      <small class="field-error">
+        Nhập số điện thoại Việt Nam hoặc số quốc tế có mã quốc gia.
+      </small>
       }
 
       <div class="confirm-note">

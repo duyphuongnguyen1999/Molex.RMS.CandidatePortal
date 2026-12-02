@@ -644,21 +644,103 @@
 
 .scan-guide {
   position: absolute;
-  inset: 20% 18%;
-  border: 2px solid rgba(255, 255, 255, 0.94);
-  border-radius: 12px;
-  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.28);
+  left: 50%;
+  top: 50%;
+  width: min(64%, 260px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 16px;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
 }
 
-.scan-guide::after {
-  content: "";
+.scan-corner {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 50%;
-  height: 2px;
-  background: #ff535b;
-  box-shadow: 0 0 8px #ff535b;
+  width: 34px;
+  height: 34px;
+  border-color: #fff;
+}
+
+.scan-corner-tl {
+  top: -2px;
+  left: -2px;
+  border-top: 4px solid;
+  border-left: 4px solid;
+  border-top-left-radius: 14px;
+}
+
+.scan-corner-tr {
+  top: -2px;
+  right: -2px;
+  border-top: 4px solid;
+  border-right: 4px solid;
+  border-top-right-radius: 14px;
+}
+
+.scan-corner-bl {
+  bottom: -2px;
+  left: -2px;
+  border-bottom: 4px solid;
+  border-left: 4px solid;
+  border-bottom-left-radius: 14px;
+}
+
+.scan-corner-br {
+  right: -2px;
+  bottom: -2px;
+  border-right: 4px solid;
+  border-bottom: 4px solid;
+  border-bottom-right-radius: 14px;
+}
+
+.scanning-status {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: max-content;
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.64);
+  font-size: 0.72rem;
+  font-weight: 650;
+  pointer-events: none;
+}
+
+.scanning-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #55d98b;
+  box-shadow: 0 0 0 4px rgba(85, 217, 139, 0.2);
+  animation: scanning-pulse 1.2s ease-in-out infinite;
+}
+
+.camera-help {
+  margin: 10px 2px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+@keyframes scanning-pulse {
+
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .upload-panel {
@@ -968,11 +1050,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
+    animation: none !important;
   }
 }
