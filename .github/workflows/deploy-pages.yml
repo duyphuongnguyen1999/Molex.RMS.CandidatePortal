@@ -36,7 +36,7 @@ jobs:
         run: npm ci
 
       - name: Build Angular
-        run: npm run build -- --base-href=/Molex.RMS.CandidatePortal/
+        run: npm run build -- --configuration=production --base-href=/Molex.RMS.CandidatePortal/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
