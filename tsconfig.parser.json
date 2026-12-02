@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "strict": true,
+    "outDir": "dist-parser",
+    "rootDir": "src/app"
+  },
+  "include": [
+    "src/app/models/candidate.ts",
+    "src/app/utils/citizen-qr.ts",
+    "src/app/utils/citizen-qr.spec.ts"
+  ]
+}

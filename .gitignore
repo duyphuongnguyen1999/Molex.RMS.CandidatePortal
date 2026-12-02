@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out-tsc/
+dist-parser/
+.angular/
+.env
+.DS_Store
+preview/

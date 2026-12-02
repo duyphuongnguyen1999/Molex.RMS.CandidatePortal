@@ -1,0 +1,479 @@
+<header class="brand-header">
+  <div class="header-inner">
+    <a class="brand" href="#main" aria-label="Molex - về nội dung chính">
+      <span class="brand-logo">
+        <img class="brand-molex" src="molex-logo.svg" alt="Molex" />
+        <img
+          class="brand-tagline"
+          src="molex-brand-title.svg"
+          alt="Creating connections for life"
+        />
+      </span>
+    </a>
+    @if (identity) {
+    <div class="account-pill" aria-label="Email đã xác thực">
+      @if (identity.picture) {
+      <img class="account-photo" [src]="identity.picture" alt="" />
+      } @else {
+      <span class="account-avatar">
+        {{ identity.email.charAt(0).toUpperCase() }}
+      </span>
+      }
+      <span class="account-email">{{ identity.email }}</span>
+      <button type="button" class="account-exit" (click)="signOut()">
+        Đăng xuất
+      </button>
+    </div>
+    }
+  </div>
+</header>
+
+<main id="main" class="page-shell">
+  <section class="wizard-card" aria-labelledby="page-title">
+    @if (submitState !== 'success') {
+    <div class="intro">
+      <p class="eyebrow">Molex Việt Nam - Chi nhánh Hưng Yên</p>
+      <h1 id="page-title">Form thu thập thông tin ứng viên</h1>
+      <p>Vui lòng hoàn thành các bước dưới đây để đăng ký tham gia phỏng vấn</p>
+    </div>
+
+    <nav class="stepper" aria-label="Tiến trình biểu mẫu">
+      @for (item of steps; track item.number) {
+      <button
+        type="button"
+        class="step-item"
+        [class.is-active]="currentStep === item.number"
+        [class.is-complete]="maxAccessibleStep > item.number"
+        [disabled]="!canOpenStep(item.number)"
+        [attr.aria-current]="currentStep === item.number ? 'step' : null"
+        (click)="openStep(item.number)"
+      >
+        <span class="step-number">
+          @if (maxAccessibleStep > item.number) { ✓ } @else { {{ item.number }}
+          }
+        </span>
+        <span class="step-label">{{ item.short }}</span>
+      </button>
+      }
+    </nav>
+    } @if (submitState === 'success') {
+    <section class="success-state" aria-live="polite">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <p class="eyebrow">Đã hoàn tất</p>
+      <h1>Thông tin đã được gửi</h1>
+      <p>
+        Cảm ơn bạn. Bộ phận Tuyển dụng sẽ liên hệ qua thông tin bạn đã cung cấp
+        khi cần.
+      </p>
+      <div class="success-email">{{ identity?.email }}</div>
+    </section>
+    } @else if (currentStep === 1) {
+    <section class="step-panel" aria-labelledby="step-1-title">
+      <div class="panel-heading">
+        <div class="panel-index">Bước 1/4</div>
+        <h2 id="step-1-title">
+          Thông tin cần biết & Điều khoản thu thập thông tin
+        </h2>
+        <p>
+          Chào mừng bạn tham gia phỏng vấn tại Molex Việt Nam - Chi nhánh Hưng
+          Yên. Molex cần thu thập một số thông tin cá nhân từ bạn để phục vụ quy
+          trình tuyển dụng. Vui lòng đọc kỹ nội dung dưới đây và chuẩn bị các
+          thông cần thiết
+        </p>
+      </div>
+
+      <div class="info-list" aria-label="Thông tin cần biết">
+        <div class="info-item">
+          <span class="info-icon" aria-hidden="true">1</span>
+          <div>
+            <strong>Email cá nhân (Gmail)</strong>
+            <p>
+              Molex cần bạn cung cấp địa chỉ email để gửi kết quả phỏng vấn và
+              hợp đồng lao động. Vui lòng sử dụng email cá nhân, không sử dụng
+              email dùng chung hoặc email của người khác.
+            </p>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon" aria-hidden="true">2</span>
+          <div>
+            <strong>Điện thoại liên hệ</strong>
+            <p>
+              Molex cần bạn cung cấp số điện thoại để thông báo ngày đi làm và
+              liên hệ khi cần thiết.
+            </p>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon" aria-hidden="true">3</span>
+          <div>
+            <strong>Thông tin cá nhân</strong>
+            <p>
+              Molex cần bạn cung cấp thông tin cá nhân trên căn cước công dân để
+              xác minh danh tính. <br />
+              Vui lòng chuẩn bị sẵn căn cước công dân hoặc mã QR trên VNeID. Nếu
+              không có CCCD và VNeID, vui lòng liên hệ Bộ phận Tuyển dụng để
+              được hỗ trợ.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <label class="consent-box" [class.is-checked]="consentAccepted">
+        <input type="checkbox" [(ngModel)]="consentAccepted" />
+        <span>
+          <strong>Tôi hiểu và đồng ý cung cấp thông tin</strong>
+          <small
+            >Tôi đã đọc nội dung trên và đồng ý để Molex thu thập, xử lý thông
+            tin cá nhân của tôi nhằm phục vụ quá trình tuyển dụng.</small
+          >
+        </span>
+      </label>
+
+      <div class="panel-actions single-action">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!consentAccepted"
+          (click)="continueFromConsent()"
+        >
+          Tiếp tục
+        </button>
+      </div>
+    </section>
+    } @else if (currentStep === 2) {
+    <section class="step-panel" aria-labelledby="step-2-title">
+      <div class="panel-heading">
+        <span class="panel-index">Bước 2/4</span>
+        <h2 id="step-2-title">Xác thực email</h2>
+        <p>
+          Vui lòng đăng nhập bằng tài khoản Google của bạn để xác thực email.
+          Nếu bạn chưa có tài khoản Google, vui lòng tạo một tài khoản mới trước
+          khi tiếp tục. Việc xác thực email nhằm đảm bảo email bạn cung cấp là
+          chính xác, giúp Molex có thể liên hệ với bạn.
+        </p>
+      </div>
+
+      @if (!identity) {
+      <div class="auth-card">
+        <div class="mb-3">
+          <img
+            src="google-logo.svg"
+            alt="Google"
+            width="24"
+            height="24"
+            margin="10"
+          />
+        </div>
+        <div>
+          <h3>Bấm "Tiếp tục bằng Google" để xác thực email</h3>
+          <p>Chúng tôi không truy cập mật khẩu Google của bạn.</p>
+          <div
+            #googleButton
+            class="google-button"
+            [class.is-loading]="googleLoading"
+            aria-label="Đăng nhập bằng Google"
+          ></div>
+          @if (googleLoading) {
+          <div class="loading-line">Đang tải đăng nhập Google…</div>
+          }
+        </div>
+      </div>
+      } @else {
+      <div class="verified-card" aria-live="polite">
+        <span class="verified-check" aria-hidden="true">✓</span>
+        <div>
+          <span class="status-label">Email đã xác thực</span>
+          <strong>{{ identity.email }}</strong>
+          @if (identity.name) { <small>{{ identity.name }}</small> }
+        </div>
+      </div>
+      } @if (authError) {
+      <div class="alert alert-error" role="alert">{{ authError }}</div>
+      }
+
+      <div class="panel-actions">
+        <button type="button" class="btn btn-secondary" (click)="openStep(1)">
+          Quay lại
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!identity"
+          (click)="continueFromIdentity()"
+        >
+          Tiếp tục
+        </button>
+      </div>
+    </section>
+    } @else if (currentStep === 3) {
+    <section class="step-panel" aria-labelledby="step-3-title">
+      <div class="panel-heading">
+        <span class="panel-index">Bước 3/4</span>
+        <h2 id="step-3-title">Lấy thông tin CCCD</h2>
+        <p>Chọn một cách quét phù hợp với thiết bị của bạn.</p>
+      </div>
+
+      @if (!citizen) {
+      <div class="scan-tabs" role="tablist" aria-label="Cách quét mã QR">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scanTab === 'camera'"
+          [class.is-active]="scanTab === 'camera'"
+          (click)="selectScanTab('camera')"
+        >
+          <span aria-hidden="true">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="icon icon-tabler icons-tabler-outline icon-tabler-camera"
+            >
+              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+              <path
+                d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"
+              />
+              <path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+            </svg>
+          </span>
+          <span class="sr-only"> Quét bằng camera</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scanTab === 'upload'"
+          [class.is-active]="scanTab === 'upload'"
+          (click)="selectScanTab('upload')"
+        >
+          <span aria-hidden="true">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="icon icon-tabler icons-tabler-outline icon-tabler-upload"
+            >
+              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+              <path d="M7 9l5 -5l5 5" />
+            </svg>
+          </span>
+          <span class="sr-only">Chọn ảnh từ thiết bị</span>
+        </button>
+      </div>
+
+      <div class="scan-container">
+        @if (scanTab === 'camera') {
+        <div class="scan-panel" role="tabpanel">
+          <div class="camera-frame" [class.is-running]="isCameraRunning">
+            <video
+              #cameraPreview
+              playsinline
+              muted
+              aria-label="Hình ảnh từ camera"
+            ></video>
+            @if (!isCameraRunning) {
+            <div class="camera-placeholder">
+              <span aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="240"
+                  height="240"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="0.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="icon icon-tabler icons-tabler-outline icon-tabler-border-corners"
+                >
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                  <path d="M20 16v2a2 2 0 0 1 -2 2h-2" />
+                  <path d="M8 20h-2a2 2 0 0 1 -2 -2v-2" />
+                  <path d="M4 8v-2a2 2 0 0 1 2 -2h2" />
+                </svg>
+              </span>
+              <strong>Đặt mã QR vào giữa khung hình</strong>
+              <small>Camera sau sẽ được ưu tiên trên điện thoại.</small>
+            </div>
+            } @if (isCameraRunning) {
+            <span class="scan-guide" aria-hidden="true"></span> }
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary btn-block"
+            (click)="isCameraRunning ? stopCamera() : startCamera()"
+          >
+            {{ isCameraRunning ? 'Dừng camera' : 'Mở camera để quét' }}
+          </button>
+        </div>
+        } @else {
+        <div class="scan-panel upload-panel" role="tabpanel">
+          <div class="upload-illustration" aria-hidden="true">QR</div>
+          <h3>Chọn ảnh có mã QR CCCD</h3>
+          <p>Ảnh rõ nét, đủ 4 góc của mã QR sẽ cho kết quả tốt nhất.</p>
+          <input
+            #fileInput
+            class="sr-only"
+            type="file"
+            accept="image/*"
+            (change)="scanImage($event)"
+          />
+          <button
+            type="button"
+            class="btn btn-primary btn-block"
+            [disabled]="isScanningImage"
+            (click)="chooseQrImage()"
+          >
+            {{ isScanningImage ? 'Đang đọc mã QR…' : 'Chọn ảnh từ thiết bị' }}
+          </button>
+        </div>
+        }
+      </div>
+
+      <p class="privacy-note">
+        <span aria-hidden="true">🔒</span> Toàn bộ quá trinh được thực hiện trên 
+        thiết bị của bạn. Molex KHÔNG thu thập ảnh CCCD, QR code của bạn.
+      </p>
+      } @else {
+      <div class="scan-success" aria-live="polite">
+        <span class="verified-check" aria-hidden="true">✓</span>
+        <div>
+          <span class="status-label">Đã đọc mã QR</span>
+          <strong>{{ citizen.fullName }}</strong>
+          <small>CCCD •••• {{ citizen.citizenId.slice(-4) }}</small>
+        </div>
+        <button type="button" class="text-button" (click)="clearCitizen()">
+          Quét lại
+        </button>
+      </div>
+      <p class="inline-note">
+        Bạn sẽ kiểm tra đầy đủ thông tin ở bước tiếp theo.
+      </p>
+      } @if (scanError) {
+      <div class="alert alert-error" role="alert">{{ scanError }}</div>
+      }
+
+      <div class="panel-actions">
+        <button type="button" class="btn btn-secondary" (click)="openStep(2)">
+          Quay lại
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!citizen"
+          (click)="continueToConfirmation()"
+        >
+          Kiểm tra thông tin
+        </button>
+      </div>
+    </section>
+    } @else if (currentStep === 4 && citizen) {
+    <section class="step-panel" aria-labelledby="step-4-title">
+      <div class="panel-heading">
+        <span class="panel-index">Bước 4/4</span>
+        <h2 id="step-4-title">Xác nhận thông tin</h2>
+        <p>Kiểm tra thông tin đọc từ QR và bổ sung số điện thoại.</p>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-row full-row">
+          <span>Email</span><strong>{{ identity?.email }}</strong>
+        </div>
+        <div class="summary-row full-row">
+          <span>Họ và tên</span><strong>{{ citizen.fullName }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Số CCCD</span><strong>{{ citizen.citizenId }}</strong>
+        </div>
+        @if (citizen.oldCitizenId) {
+        <div class="summary-row">
+          <span>Số giấy tờ cũ</span><strong>{{ citizen.oldCitizenId }}</strong>
+        </div>
+        }
+        <div class="summary-row">
+          <span>Ngày sinh</span
+          ><strong>{{ formatDate(citizen.dateOfBirth) }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Giới tính</span><strong>{{ citizen.gender }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Ngày cấp</span
+          ><strong>{{ formatDate(citizen.issuedDate) }}</strong>
+        </div>
+        <div class="summary-row full-row">
+          <span>Địa chỉ</span><strong>{{ citizen.address }}</strong>
+        </div>
+      </div>
+
+      <label class="field-label" for="phone">
+        Số điện thoại <span aria-hidden="true">*</span>
+      </label>
+
+      <input
+        id="phone"
+        class="text-input"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        maxlength="16"
+        placeholder="Ví dụ: 0912345678"
+        [(ngModel)]="phone"
+        [class.is-invalid]="phone.length > 0 && !phoneIsValid"
+      />
+      @if (phone.length > 0 && !phoneIsValid) {
+        <small class="field-error">
+          Nhập số điện thoại Việt Nam hoặc số quốc tế có mã quốc gia.
+        </small>
+      }
+
+      <div class="confirm-note">
+        Khi bấm “Gửi thông tin”, bạn xác nhận các nội dung trên là chính xác.
+      </div>
+
+      @if (submitState === 'error') {
+      <div class="alert alert-error" role="alert">{{ submitError }}</div>
+      }
+
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="submitState === 'submitting'"
+          (click)="openStep(3)"
+        >
+          ← Quay lại
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!phoneIsValid || submitState === 'submitting'"
+          (click)="submit()"
+        >
+          {{ submitState === 'submitting' ? 'Đang gửi…' : 'Gửi thông tin' }}
+        </button>
+      </div>
+    </section>
+    }
+  </section>
+
+  <p class="support-copy">
+    Cần hỗ trợ? Vui lòng liên hệ Bộ phận Tuyển dụng Molex.
+  </p>
+</main>
