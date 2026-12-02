@@ -10,7 +10,7 @@ import {
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { firstValueFrom } from "rxjs";
+import { firstValueFrom, timeout, TimeoutError } from "rxjs";
 import { BrowserQRCodeReader, IScannerControls } from "@zxing/browser";
 import { BarcodeFormat, DecodeHintType } from "@zxing/library";
 import { environment } from "../environments/environment";
@@ -26,6 +26,11 @@ type SubmitState = "idle" | "submitting" | "success" | "error";
 
 interface GoogleCredentialResponse {
   credential: string;
+}
+
+interface SubmitCandidateResponse {
+  ok: boolean;
+  requestId: string;
 }
 
 interface GoogleJwtPayload {
@@ -253,8 +258,15 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   async submit(): Promise<void> {
-    if (!this.citizen || !this.identity || !this.idToken || !this.phoneIsValid)
+    if (
+      !this.citizen ||
+      !this.identity ||
+      !this.idToken ||
+      !this.phoneIsValid ||
+      this.submitState === "submitting"
+    ) {
       return;
+    }
 
     const payload: CandidateSubmission = {
       requestId: this.requestId,
@@ -269,20 +281,39 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
     this.submitState = "submitting";
     this.submitError = "";
+    this.changeDetector.detectChanges();
 
     try {
-      await firstValueFrom(
-        this.http.post<{ ok: true; requestId: string }>(
-          environment.submitCandidateUrl,
-          payload,
-          { headers: { "Content-Type": "application/json" } },
-        ),
+      const response = await firstValueFrom(
+        this.http
+          .post<SubmitCandidateResponse>(
+            environment.submitCandidateUrl,
+            payload,
+            {
+              headers: {
+                "Content-Type": "application/json",
+              },
+            },
+          )
+          .pipe(timeout(30000)),
       );
-      this.submitState = "success";
-      this.stopCamera();
+
+      if (!response?.ok || !response.requestId) {
+        throw new Error("Máy chủ trả về phản hồi không hợp lệ.");
+      }
+      this.zone.run(() => {
+        this.submitState = "success";
+        this.submitError = "";
+        this.stopCamera();
+        this.changeDetector.detectChanges();
+      });
     } catch (error: unknown) {
-      this.submitState = "error";
-      this.submitError = this.describeSubmitError(error);
+      console.error("Submit candidate failed:", error);
+      this.zone.run(() => {
+        this.submitState = "error";
+        this.submitError = this.describeSubmitError(error);
+        this.changeDetector.detectChanges();
+      });
     }
   }
 
@@ -441,15 +472,32 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   private describeSubmitError(error: unknown): string {
+    if (error instanceof TimeoutError) {
+      return "Máy chủ phản hồi quá lâu. Thông tin có thể đã được ghi nhận. Vui lòng kiểm tra trước khi gửi lại.";
+    }
+
+    if (
+      error instanceof Error &&
+      error.message === "Máy chủ trả về phản hồi không hợp lệ."
+    ) {
+      return error.message;
+    }
+
     if (error instanceof HttpErrorResponse) {
       const message =
         typeof error.error?.error === "string" ? error.error.error : "";
+
       if (message) return message;
-      if (error.status === 0)
-        return "Không thể kết nối máy chủ. Hãy kiểm tra mạng và thử lại.";
-      if (error.status === 401)
+
+      if (error.status === 0) {
+        return "Không nhận được phản hồi từ máy chủ. Hãy kiểm tra kết nối và thử lại.";
+      }
+
+      if (error.status === 401) {
         return "Phiên xác thực đã hết hạn. Vui lòng đăng nhập Google lại.";
+      }
     }
+
     return "Chưa thể gửi thông tin. Hãy thử lại sau ít phút.";
   }
 }
