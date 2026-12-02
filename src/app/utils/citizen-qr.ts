@@ -34,7 +34,7 @@ function required(value: string, label: string): string {
 
 export function parseCitizenQr(rawValue: string): CitizenData {
   const fields = rawValue.trim().split('|').map((value) => value.trim());
-  if (fields.length !== 7) {
+  if (fields.length !== 11) {
     throw new Error('Mã QR CCCD không đúng cấu trúc được hỗ trợ.');
   }
 
